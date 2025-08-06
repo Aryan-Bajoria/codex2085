@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODEX 2085</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- Base & Theming --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a192f;
+            background-image: radial-gradient(circle at center, rgba(59, 130, 246, 0.15), #0a192f 55%);
+            color: #e6f1ff;
+            overflow-y: scroll;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* --- Glassmorphic Card --- */
+        .glassmorphic {
+            background: rgba(10, 25, 47, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid;
+            border-image-slice: 1;
+            border-image-source: linear-gradient(to bottom right, rgba(59, 130, 246, 0.5), rgba(255, 255, 255, 0.1));
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            border: 1px solid #3b82f6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #60a5fa;
+            border-color: #60a5fa;
+            box-shadow: 0 0 25px rgba(96, 165, 250, 0.6);
+            transform: translateY(-4px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+        }
+
+        /* --- Animations & Transitions --- */
+        .fade-in {
+            animation: fadeInAnimation 0.8s ease-in-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInAnimation {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 0 8px rgba(59, 130, 246, 0.6), 0 0 16px rgba(59, 130, 246, 0.4); }
+            50% { text-shadow: 0 0 16px rgba(59, 130, 246, 0.8), 0 0 32px rgba(59, 130, 246, 0.6); }
+        }
+        .title-glow {
+            animation: titleGlow 4s ease-in-out infinite;
+        }
+
+        /* --- Form Elements --- */
+        .input-field {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.5);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(96, 165, 250, 1);
+            box-shadow: 0 2px 15px -5px rgba(96, 165, 250, 0.5);
+        }
+        input::placeholder {
+            color: rgba(230, 241, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+    <main class="w-full max-w-xl mx-auto">
+
+        <!-- Round Selection Page -->
+        <div id="roundPage" class="w-full space-y-12 hidden">
+            <header class="text-center">
+                <h1 class="font-orbitron text-5xl md:text-6xl font-black text-blue-300 tracking-widest title-glow">CODEX 2085</h1>
+                <p class="text-blue-200/80 mt-4 text-lg tracking-wider">Volunteer Checkpoint Setup</p>
+            </header>
+            <div class="glassmorphic p-8 md:p-10 rounded-2xl shadow-2xl">
+                <h2 class="block text-xl font-medium text-center text-blue-200">Select The Round</h2>
+                <div id="roundButtonsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-6"></div>
+            </div>
+        </div>
+
+        <!-- Location Selection Page -->
+        <div id="locationPage" class="w-full space-y-10 hidden">
+            <header class="text-center">
+                <h2 id="locationPageTitle" class="font-orbitron text-4xl font-bold text-blue-300 tracking-wider"></h2>
+                <p class="text-blue-200/80 mt-3 text-lg tracking-wider">Select Checkpoint Location</p>
+            </header>
+            <div class="glassmorphic p-8 md:p-10 rounded-2xl shadow-2xl">
+                <div id="locationButtonsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                <button id="goBackToRoundBtn" class="w-full btn btn-secondary text-white/80 font-bold py-2 px-4 rounded-lg mt-6">Change Round</button>
+            </div>
+        </div>
+
+        <!-- Clue Page -->
+        <div id="cluePage" class="w-full space-y-10 hidden">
+            <header class="text-center">
+                <h2 class="font-orbitron text-4xl font-bold text-blue-300 tracking-wider">Checkpoint Active</h2>
+                <p id="locationDisplay" class="text-blue-200/90 mt-3 text-2xl font-semibold"></p>
+            </header>
+            
+            <div id="yearInputView" class="w-full glassmorphic p-8 md:p-10 rounded-2xl shadow-2xl space-y-8 fade-in">
+                <label for="yearInput" class="block text-xl font-medium text-center text-blue-200">Participant: Enter Your Year</label>
+                <input type="text" id="yearInput" class="w-full input-field text-white text-center text-4xl p-2 font-mono" placeholder="e.g., 1971">
+                <p id="errorMessage" class="text-red-400 text-center h-6 flex items-center justify-center gap-2"></p>
+                <div class="pt-2 space-y-4">
+                    <button id="getClueBtn" class="w-full btn btn-primary text-white font-bold py-3 px-4 rounded-lg text-lg tracking-wider">Get Clue</button>
+                    <button id="goBackToLocationBtn" class="w-full btn btn-secondary text-white/80 font-bold py-2 px-4 rounded-lg">Change Location</button>
+                </div>
+            </div>
+
+            <div id="clueDisplayView" class="w-full glassmorphic p-8 md:p-10 rounded-2xl shadow-2xl space-y-8 hidden fade-in">
+                <h3 class="text-2xl font-bold text-center text-blue-300 tracking-wide">Your Next Clue</h3>
+                <p id="clueText" class="text-xl text-center whitespace-pre-line leading-relaxed pt-2 text-blue-100/90"></p>
+                <button id="backToYearBtn" class="w-full btn btn-secondary text-white/80 font-bold py-2 px-4 rounded-lg mt-4">Back to Year Entry</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA STRUCTURE BASED ON PROVIDED CSV FILE ---
+        const roundsData = {
+    "ROUND 1": {
+        "Library": {
+            "1971": "A space so vast, where moments stay, Voices rise in their own way. From your first step to the farewell bend,It?s where you start? and where you end.",
+            "1986": "Go back to where you started"
+        },
+        "Assembly": {
+            "1971": "A room where silence wears a face, And thoughts are measured in hidden space. Where lands are learned and oceans traced, And time and place are interlaced.",
+            "1984": "Not at the start, nor at the end,But close to where the rules extend.Where nine steps shape the learner?s climb,The second door holds steady time",
+            "2015": "Go back to where you started"
+        },
+        "Psychology Lab": {
+            "1971": "Go back to where you started",
+            "1986": "In me, silence softly stays, Where thoughts flow in wordless ways.Half a decade high I rise, A place where minds grow sharp and wise."
+        },
+        "12A": {
+            "2004": "The seventh climb holds silent keys,Where codes are whispered through the breeze.No spells, yet magic fills the air?Where screens glow soft in quiet glare.",
+            "1984": "Go back to where you started",
+            "2015": "A space so vast, where moments stay, Voices rise in their own way. From your first step to the farewell bend,It?s where you start? and where you end."
+        },
+        "7th floor lab": {
+            "2004": "Not at the start, nor at the end,But close to where the rules extend.Where nine steps shape the learner?s climb,The second door holds steady time",
+            "1986": "A room where silence wears a face, And thoughts are measured in hidden space. Where lands are learned and oceans traced, And time and place are interlaced."
+        },
+        "9B": {
+            "2004": "Go back to where you started",
+            "1984": "Up where the steps begin to slow, In a corner where few dare go.Among quiet walls and sharpened minds, The world of science thought unwinds.",
+            "2015": "Up where the steps begin to slow, In a corner where few dare go.Among quiet walls and sharpened minds, The world of science thought unwinds."
+        }
+    },
+    "ROUND 2": {
+        "9B": {
+            "1971": "Not the first, nor bold with flame,But the quiet fourth with a thoughtful name.One step before the final climb,They trace the past and question time",
+            "2004": "Go back to where you started"
+        },
+        "11D": {
+            "1971": "Half a decade of echoes fade,Yet blankness waits, untouched, unmade.No voices rise, no lessons ring?Only colours left to sing",
+            "2015": "Go back to where you started"
+        },
+        "ART": {
+            "1971": "Go back to where you started",
+            "1986": "Echoes sleep in corners square,Dust remembers what's not there.Yet lands divide where pens have passed,And space is shaped to ever last"
+        },
+        "Geography Lab": {
+            "2004": "Two steps down from stories told,A chamber hums, precise and cold.No gears to grind, no sparks to see?Just minds at work, digitally free",
+            "1984": "Up where the steps begin to slow,In a corner where few dare go.Among quiet walls and sharpened minds,The world of science thought unwinds.",
+            "1986": "Go back to where you started"
+        },
+        "6th floor lab": {
+            "2004": "Not at the start, nor at the end,But close to where the rules extend.Where nine steps shape the learner?s climb,The second door holds steady time",
+            "1986": "Half a decade of echoes fade,Yet blankness waits, untouched, unmade.No voices rise, no lessons ring?Only colours left to sing"
+        },
+        "AVR": {
+            "1984": "Echoes sleep in corners square,Dust remembers what's not there.Yet lands divide where pens have passed,And space is shaped to ever last",
+            "2015": "Not the first, nor bold with flame,But the quiet fourth with a thoughtful name.One step before the final climb,They trace the past and question time"
+        },
+        "12A": {
+            "1984": "Go back to where you started",
+            "2015": "On the last step, where silence hums,Not quite a class, yet learning comes.A hidden realm of sight and sound,Where moving stories all are found"
+        }
+    },
+    "ROUND 3": {
+        "AVR": {
+            "2007": "Echoes sleep in corners square,Dust remembers what's not there.Yet lands divide where pens have passed,And space is shaped to ever last",
+            "1975": "Not at the start, nor at the end,But close to where the rules extend.Where nine steps shape the learner?s climb,The second door holds steady time"
+        },
+        "Geography Lab": {
+            "2007": "Two steps down from stories told,A chamber hums, precise and cold.No gears to grind, no sparks to see?Just minds at work, digitally free"
+        },
+        "6th floor lab": {
+            "2007": "Go back to where you started"
+        },
+        "ART": {
+            "2010": "Not at the start, nor at the end,But close to where the rules extend.Where nine steps shape the learner?s climb,The second door holds steady time"
+        },
+        "9B": {
+            "2010": "Not the first, nor bold with flame,But the quiet fourth with a thoughtful name.One step before the final climb,They trace the past and question time",
+            "1975": "Go back to where you started"
+        },
+        "11D": {
+            "2010": "Go back to where you started"
+        },
+        "7th floor lab": {
+            "2002": "In me, silence softly stays, Where thoughts flow in wordless ways.Half a decade high I rise, A place where minds grow sharp and wise.",
+            "1992": "A space so vast, where moments stay, Voices rise in their own way. From your first step to the farewell bend,It?s where you start? and where you end."
+        },
+        "Library": {
+            "2002": "A room where silence wears a face, And thoughts are measured in hidden space. Where lands are learned and oceans traced, And time and place are interlaced."
+        },
+        "Psychology Lab": {
+            "2002": "Go back to where you started"
+        },
+        "Assembly": {
+            "1975": "On the last step, where silence hums,Not quite a class, yet learning comes.A hidden realm of sight and sound,Where moving stories all are found",
+            "1992": "Go back to where you started"
+        },
+        "12A": {
+            "1992": "The seventh climb holds silent keys,Where codes are whispered through the breeze.No spells, yet magic fills the air?Where screens glow soft in quiet glare."
+        }
+    },
+    "ROUND 4": {
+        "9B": {
+            "2007": "Not the first, nor bold with flame,But the quiet fourth with a thoughtful name.One step before the final climb,They trace the past and question time",
+            "1975": "Go back to where you started"
+        },
+        "11D": {
+            "2007": "The seventh climb holds silent keys,Where codes are whispered through the breeze.No spells, yet magic fills the air?Where screens glow soft in quiet glare."
+        },
+        "7th floor lab": {
+            "2007": "Go back to where you started"
+        },
+        "AVR": {
+            "2010": "Up where the steps begin to slow, In a corner where few dare go.Among quiet walls and sharpened minds, The world of science thought unwinds."
+        },
+        "12A": {
+            "2010": "In me, silence softly stays, Where thoughts flow in wordless ways.Half a decade high I rise, A place where minds grow sharp and wise.",
+            "2002": "Go back to where you started"
+        },
+        "Library": {
+            "2010": "Go back to where you started",
+            "1975": "Half a decade of echoes fade,Yet blankness waits, untouched, unmade.No voices rise, no lessons ring?Only colours left to sing"
+        },
+        "Geography Lab": {
+            "2002": "Two steps down from stories told,A chamber hums, precise and cold.No gears to grind, no sparks to see?Just minds at work, digitally free"
+        },
+        "6th floor lab": {
+            "2002": "Up where the steps begin to slow,In a corner where few dare go.Among quiet walls and sharpened minds,The world of science thought unwinds.",
+            "1992": "Go back to where you started"
+        },
+        "ART": {
+            "1975": "Not at the start, nor at the end,But close to where the rules extend.Where nine steps shape the learner?s climb,The second door holds steady time",
+            "1992": "A space so vast, where moments stay, Voices rise in their own way. From your first step to the farewell bend,It?s where you start? and where you end."
+        },
+        "Assembly": {
+            "1992": "Two steps down from stories told,A chamber hums, precise and cold.No gears to grind, no sparks to see?Just minds at work, digitally free"
+        }
+    }
+};
+        // --- END OF DATA ---
+
+        // DOM Elements
+        const roundPage = document.getElementById('roundPage');
+        const locationPage = document.getElementById('locationPage');
+        const cluePage = document.getElementById('cluePage');
+
+        const roundButtonsContainer = document.getElementById('roundButtonsContainer');
+        const locationButtonsContainer = document.getElementById('locationButtonsContainer');
+        const locationPageTitle = document.getElementById('locationPageTitle');
+        
+        const locationDisplay = document.getElementById('locationDisplay');
+        const yearInputView = document.getElementById('yearInputView');
+        const yearInput = document.getElementById('yearInput');
+        const getClueBtn = document.getElementById('getClueBtn');
+        const goBackToRoundBtn = document.getElementById('goBackToRoundBtn');
+        const goBackToLocationBtn = document.getElementById('goBackToLocationBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        const clueDisplayView = document.getElementById('clueDisplayView');
+        const clueText = document.getElementById('clueText');
+        const backToYearBtn = document.getElementById('backToYearBtn');
+
+        // State Management
+        let currentRound = '';
+        let currentLocation = '';
+
+        // Functions
+        function showPage(page) {
+            roundPage.classList.add('hidden');
+            locationPage.classList.add('hidden');
+            cluePage.classList.add('hidden');
+            
+            page.classList.remove('hidden');
+            void page.offsetWidth; 
+            page.classList.add('fade-in');
+        }
+
+        function showClueView(view) {
+            yearInputView.classList.add('hidden');
+            clueDisplayView.classList.add('hidden');
+            view.classList.remove('hidden');
+            void view.offsetWidth;
+            view.classList.add('fade-in');
+        }
+
+        function setRound(roundName) {
+            currentRound = roundName;
+            localStorage.setItem('codex2085_round', currentRound);
+            locationPageTitle.textContent = roundName;
+            populateLocationButtons(currentRound);
+            showPage(locationPage);
+        }
+
+        function setLocation(locationValue) {
+            currentLocation = locationValue;
+            localStorage.setItem('codex2085_location', currentLocation);
+            locationDisplay.textContent = `Location: ${currentLocation}`;
+            showPage(cluePage);
+            showClueView(yearInputView);
+            yearInput.value = '';
+            errorMessage.textContent = '';
+            yearInput.focus();
+        }
+        
+        function displayError(message) {
+            errorMessage.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                <span>${message}</span>`;
+        }
+
+        function getClue() {
+            const yearValue = yearInput.value.trim();
+            errorMessage.textContent = '';
+
+            if (!yearValue) {
+                displayError('Please enter a year.');
+                return;
+            }
+
+            const roundClues = roundsData[currentRound];
+            if (!roundClues) {
+                 displayError('Error: Round data not found.');
+                 return;
+            }
+            
+            const locationClues = roundClues[currentLocation];
+            if (locationClues && locationClues[yearValue]) {
+                clueText.textContent = locationClues[yearValue];
+                showClueView(clueDisplayView);
+            } else {
+                displayError('Invalid year for this location.');
+                yearInput.value = '';
+                yearInput.focus();
+            }
+        }
+
+        function goBackToRound() {
+            localStorage.removeItem('codex2085_round');
+            localStorage.removeItem('codex2085_location');
+            currentRound = '';
+            currentLocation = '';
+            showPage(roundPage);
+        }
+
+        function goBackToLocationSelection() {
+            localStorage.removeItem('codex2085_location');
+            currentLocation = '';
+            showPage(locationPage);
+        }
+
+        function goBackToYearEntry() {
+            yearInput.value = '';
+            errorMessage.textContent = '';
+            showClueView(yearInputView);
+            yearInput.focus();
+        }
+        
+        function populateRoundButtons() {
+            roundButtonsContainer.innerHTML = '';
+            const rounds = Object.keys(roundsData);
+            rounds.forEach(round => {
+                const button = document.createElement('button');
+                button.textContent = round;
+                button.className = 'w-full btn btn-secondary text-white font-bold py-3 px-4 rounded-lg text-lg';
+                button.addEventListener('click', () => setRound(round));
+                roundButtonsContainer.appendChild(button);
+            });
+        }
+
+        function populateLocationButtons(roundName) {
+            locationButtonsContainer.innerHTML = '';
+            if (roundsData[roundName]) {
+                const locations = Object.keys(roundsData[roundName]);
+                locations.forEach(location => {
+                    const button = document.createElement('button');
+                    button.textContent = location;
+                    button.className = 'w-full btn btn-secondary text-white font-bold py-3 px-4 rounded-lg text-lg';
+                    button.addEventListener('click', () => setLocation(location));
+                    locationButtonsContainer.appendChild(button);
+                });
+            }
+        }
+
+        // --- Event Listeners ---
+        getClueBtn.addEventListener('click', getClue);
+        yearInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                getClue();
+            }
+        });
+
+        goBackToRoundBtn.addEventListener('click', goBackToRound);
+        goBackToLocationBtn.addEventListener('click', goBackToLocationSelection);
+        backToYearBtn.addEventListener('click', goBackToYearEntry);
+
+        // --- Initial Load Logic ---
+        window.addEventListener('load', () => {
+            populateRoundButtons();
+            
+            const savedRound = localStorage.getItem('codex2085_round');
+            const savedLocation = localStorage.getItem('codex2085_location');
+
+            if (savedRound && roundsData[savedRound]) {
+                currentRound = savedRound;
+                if (savedLocation && roundsData[savedRound][savedLocation]) {
+                    // If both round and location are saved and valid, go to clue entry
+                    setLocation(savedLocation);
+                } else {
+                    // If only round is saved or location is invalid, go to location selection
+                    localStorage.removeItem('codex2085_location');
+                    setRound(savedRound);
+                }
+            } else {
+                // No valid saved data, start from the beginning
+                localStorage.removeItem('codex2085_round');
+                localStorage.removeItem('codex2085_location');
+                showPage(roundPage);
+            }
+        });
+    </script>
+</body>
+</html>
+
